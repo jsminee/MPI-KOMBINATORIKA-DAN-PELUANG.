@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>MathTopia — Petualangan Kombinatorika</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf0cf;--c:#f6e3b4;--t:#3d2410;--m:#7a5a3a;--p:#a96d36;--ok:#12a150;--no:#d92d4a;--b:#c9a46a;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#5ab0f0;color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated}
+#app{position:relative;z-index:1;max-width:680px;margin:auto;padding:14px 14px 48px}
+h1,h2,h3{font-family:'Press Start 2P',monospace;font-size:13px;line-height:1.6;color:#7c4a22;margin:.35em 0}
+h1{font-size:16px}
+.card{background:#f6e3b4;color:#3d2410;border:4px solid #5b3a1c;border-radius:6px;padding:14px;margin:10px 0;box-shadow:inset 0 0 0 3px #e2c88e,0 4px 0 #2f1b0a}
+.btn,.opt{display:block;width:100%;padding:12px 10px;margin:8px 0;border:3px solid #4a2c12;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 6px,transparent 6px 14px),linear-gradient(#c98f50,#a96d36);box-shadow:inset 0 3px 0 #e2ae70,inset 0 -3px 0 #7c4a22,0 3px 0 #2f1b0a;font:10px 'Press Start 2P',monospace;color:#ffd23f;text-shadow:2px 2px 0 #3d2410;line-height:1.5;cursor:pointer;text-align:center}
+.btn:active,.opt:active{transform:translateY(2px)}
+.btn.sec{background:linear-gradient(#8a5a30,#6b4423);color:#f6e3b4}
+.btn.okbtn{background:linear-gradient(#27ae60,#1e8449);border-color:#145a32;color:#fff}
+.opt{background:#fdf0cf;border:3px solid #8a5a30;color:#3d2410;text-shadow:none;font:500 15px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 3px 0 #5b3a1c}
+.opt:disabled{opacity:1;cursor:default}
+.ok{border-color:var(--ok)!important;background:rgba(18,161,80,.2)!important;color:#143d22!important}
+.no{border-color:var(--no)!important;background:rgba(217,45,74,.2)!important;color:#4a101b!important}
+input,textarea{width:100%;padding:10px;border-radius:6px;border:3px solid #8a5a30;background:#fdf0cf;color:#3d2410;font:inherit;margin:6px 0}
+.tag{background:#7c4a22;color:#ffd23f;font:8px 'Press Start 2P',monospace;padding:5px 7px;border-radius:3px;display:inline-block;margin:2px}
+.tag.g{background:#12a150;color:#fff}
+.m{color:var(--m);font-size:14px}
+#app>.m{color:#fff;text-shadow:1px 1px 0 #333}
+.lock{opacity:.58}
+pre,.ill{background:#fdf0cf;border:2px dashed #c9a46a;border-radius:8px;padding:10px;overflow-x:auto;margin:6px 0}
+.ill{text-align:center}.ill svg{display:block;margin:auto}
+.npc{font-size:42px}
+.lbl{font:9px 'Press Start 2P',monospace;color:#a96d36;margin-top:10px;text-transform:uppercase}
+.bar,.xb{height:12px;background:#5b3a1c;border:2px solid #2f1b0a;border-radius:3px;overflow:hidden;margin:6px 0}
+.bar i,.xb i{display:block;height:100%;background:repeating-linear-gradient(90deg,#7ed957 0 6px,#4caf50 6px 8px)}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav .btn{flex:1;min-width:120px;margin:4px 0}
+.bx{display:inline-block;min-width:34px;padding:6px 9px;margin:3px;border-radius:6px;text-align:center;color:#fff;font-weight:700}
+.sc{position:relative;max-width:380px;margin:auto;border:4px solid #3d2410;border-radius:8px;overflow:hidden;box-shadow:0 6px 0 #2f1b0a}
+.sc canvas{display:block;width:100%;image-rendering:pixelated}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:16px 0 0;gap:7px;font-family:'Press Start 2P',monospace}
+.tt{font-size:19px;color:#ffd23f;text-shadow:3px 3px 0 #3d2410,-1px -1px 0 #3d2410;margin-bottom:2px;letter-spacing:1px}
+.wd{width:240px;padding:10px 6px;border:3px solid #4a2c12;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 6px,transparent 6px 14px),linear-gradient(#c98f50,#a96d36);box-shadow:inset 0 3px 0 #e2ae70,inset 0 -3px 0 #7c4a22,0 3px 0 #2f1b0a;font:10px 'Press Start 2P',monospace;color:#ffd23f;text-shadow:2px 2px 0 #3d2410;cursor:pointer}
+.wd:active{transform:translateY(2px)}.wd.dis{opacity:.5;cursor:not-allowed}
+.st{font:8px 'Press Start 2P',monospace;color:#fff;text-shadow:1px 1px 0 #333;text-align:center;line-height:1.7;padding:0 14px}
+.pl{width:100%;text-align:left;padding:12px;margin:0 0 10px}.pl .wn{font-size:11px}
+.pl .ws{font:12px system-ui,sans-serif;color:#fdf0cf;text-shadow:1px 1px 0 #3d2410;line-height:1.6}
+.wd.sm{flex:1;width:auto;font-size:9px}.hd{text-align:center}.tt2{font:16px 'Press Start 2P',monospace;color:#7c4a22;margin-bottom:6px}
+.ctrl-wrap{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;background:rgba(61,36,16,.85);padding:10px;border-radius:10px;border:3px solid #3d2410}
+.ctrl-grp{display:flex;gap:8px}
+.cbtn{min-width:68px;height:54px;margin:0;padding:8px;font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none}
+.cbtn.act{background:linear-gradient(#2980b9,#1f618d);border-color:#154360;color:#fff}
+.cbtn.jmp{min-width:110px;background:linear-gradient(#27ae60,#1e8449);border-color:#145a32;color:#fff}
+.pos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.pos-pill{background:#fdf0cf;border:2px solid #8a5a30;border-radius:6px;padding:6px;text-align:center;font-size:12px;color:#3d2410}
+.pos-pill.done{border-color:#12a150;background:rgba(18,161,80,.15)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const W=[
+{n:'Aturan Pencacahan',e:'🏰',npc:'🧙 Pak Cacah',intro:'Selamat datang di Gerbang Hitung! Aku Pak Cacah. Jelajahi 3 Pos di world ini: Pos 1 (Materi & Latihan), Pos 2 (Tantangan Dasar), dan Pos 3 (Tantangan Utama).'},
+{n:'Permutasi',e:'🌉',npc:'🧝 Bu Susun',intro:'Di Jembatan Urutan, posisi sangat menentukan! Selesaikan Pos 1 (Materi & Latihan), Pos 2 (Tantangan Dasar), lalu taklukkan Pos 3 Tantangan.'},
+{n:'Kombinasi',e:'🏝️',npc:'🧚 Kak Pilih',intro:'Di Pulau Tim, yang terpenting siapa yang terpilih, bukan urutannya. Aku Kak Pilih, tuntaskan ketiga pos di pulau ini!'},
+{n:'Penerapan Kombinatorika',e:'🚀',npc:'🤖 Prof. Analisa',intro:'Ini world terakhir! Gabungkan seluruh konsep untuk menyelesaikan Pos 1, Pos 2, dan Pos 3 sebelum membuka Gerbang Refleksi Akhir.'}
+];
+
+// [judul, pengertian, rumus, simbol, contoh, langkah, visual, gameplay]
+const T=[[
+['Aturan Penjumlahan','Jika kejadian A dapat terjadi dengan m cara dan kejadian B dengan n cara, serta keduanya tidak dapat terjadi bersamaan (saling lepas, kata kunci “atau”), maka total ada m + n cara.','n(A atau B) = m + n','m = banyak cara kejadian A; n = banyak cara kejadian B','Menuju kota ada 3 jalan tol atau 2 jalan arteri. Berapa pilihan rute perjalanan?','1) Pastikan kedua pilihan tidak bisa diambil bersamaan. 2) Jumlahkan: 3 + 2 = 5 cara.','🛣️🛣️🛣️  +  🛤️🛤️  =  5 rute','Penjaga gerbang memberi 3 kunci emas ATAU 2 kunci perak. Kamu hanya boleh memilih salah satu.'],
+['Aturan Perkalian','Jika tahap pertama memiliki m cara dan tahap kedua memiliki n cara serta dilakukan berurutan/bersamaan (kata kunci “dan”), maka total ada m × n cara.','n = m × n × p × …','m, n, p = banyak cara pada masing-masing tahap','Ada 3 kemeja dan 2 celana berbeda. Berapa banyak setelan pakaian yang dapat dibuat?','1) Identifikasi tiap tahap pilihan. 2) Kalikan banyak cara tiap tahap: 3 × 2 = 6 setelan.','👕1 → 👖1, 👖2\n👕2 → 👖1, 👖2\n👕3 → 👖1, 👖2','Membuka peti harta: pilih 1 kunci DAN 1 kode angka. Total kombinasi peti = banyak kunci × banyak kode.'],
+['Diagram Pohon','Metode visual dengan menggambar cabang-cabang kemungkinan hasil secara berurutan sehingga semua ruang sampel tercatat tanpa ada yang terlewat.','Total hasil = banyak ujung cabang terakhir','Akar = titik awal; cabang = pilihan tahap; ujung = hasil akhir','Sekeping koin dilempar 2 kali. Berapa banyak susunan hasil yang muncul?','1) Gambar cabang lemparan 1 (Angka, Gambar). 2) Dari setiap cabang, buat cabang lemparan 2. 3) Hitung ujung cabang: 4 hasil.','      ┌ A → AA\n   ┌ A┤\n   │  └ G → AG\n ● ┤\n   │  ┌ A → GA\n   └ G┤\n      └ G → GG','Peta bercabang di hutan: telusuri tiap cabang jalur untuk memetakan semua rute menuju harta.'],
+['Faktorial','Hasil perkalian bilangan bulat positif berurutan dari n turun hingga 1. Didefinisikan pula 0! = 1.','n! = n × (n−1) × (n−2) × … × 1, dengan 0! = 1','n = bilangan cacah; tanda ! dibaca “faktorial”','Hitung nilai dari 5!','1) Uraikan 5 × 4 × 3 × 2 × 1. 2) Hitung hasil kalinya: 120.','5! = 5 · 4 · 3 · 2 · 1 = 120','Menyusun 4 patung penjaga di altar batu: total formasi susunannya adalah 4! = 24.']
+],[
+['Pengertian Permutasi','Permutasi adalah banyaknya cara menyusun unsur-unsur berbeda dengan memperhatikan urutan. Susunan AB dianggap berbeda dengan BA.','Urutan penting: AB ≠ BA','A, B = unsur berbeda yang disusun','Dari huruf A dan B, susunan berbeda apa saja yang terbentuk?','1) Perhatikan bahwa urutan berpengaruh. 2) Susunannya adalah AB dan BA → 2 susunan.','AB  ↔  BA  (berbeda!)','Jembatan batu hanya terbuka jika urutan prasasti ditekan sesuai urutan yang benar.'],
+['Permutasi Seluruh Unsur','Menyusun seluruh n unsur berbeda dalam satu barisan terurut.','P(n,n) = n!','n = jumlah seluruh unsur yang disusun','Berapa banyak susunan huruf berbeda dari kata “A, B, C”?','1) Banyak unsur n = 3. 2) Hitung 3! = 3 × 2 × 1 = 6 susunan.','ABC  ACB  BAC  BCA  CAB  CBA','Mengatur 5 prajurit dalam satu barisan lurus menghasilkan 5! = 120 formasi.'],
+['Permutasi Sebagian Unsur','Menyusun r unsur yang dipilih dari n unsur berbeda dengan memperhatikan urutan jabatan/posisi.','P(n,r) = n! / (n−r)!','n = total unsur tersedia; r = banyak unsur yang disusun','Dari 5 siswa dipilih ketua, wakil ketua, dan sekretaris. Berapa banyak susunan pengurus?','1) n = 5 dan r = 3 (jabatan berbeda → urutan penting). 2) P(5,3) = 5!/2! = 5 × 4 × 3 = 60 cara.','[Ketua][Wakil][Sekr.]\n  5   ×  4  ×  3  = 60','Memilih 3 pahlawan dengan peran berbeda (Pemimpin, Penyerang, Penyembuh) dalam ekspedisi.'],
+['Permutasi dengan Unsur yang Sama','Menyusun n unsur yang di dalamnya terdapat beberapa unsur yang identik/kembar.','P = n! / (k₁! · k₂! · …)','n = total semua unsur; k₁, k₂ = banyak masing-masing unsur yang sama','Berapa banyak susunan huruf berbeda yang dapat dibentuk dari kata “KATAK”?','1) Total huruf n = 5; huruf K ada 2, A ada 2, T ada 1. 2) P = 5! / (2! · 2!) = 120 / 4 = 30 susunan.','K A T A K → K×2, A×2, T×1','Kata sandi kuno dengan huruf berulang memiliki lebih sedikit susunan unik dibanding huruf yang seluruhnya berbeda.'],
+['Permutasi Siklis','Menyusun n unsur dalam formasi melingkar. Susunan yang hanya bergeser karena rotasi dianggap sama.','P_siklis = (n−1)!','n = banyak unsur yang duduk/disusun melingkar','Berapa banyak cara 4 orang duduk mengelilingi meja bundar?','1) Kunci 1 posisi sebagai patokan. 2) Hitung (4−1)! = 3! = 6 cara.','   A\nD     B   (rotasi = sama)\n   C','Meja Bundar Kerajaan: mengatur posisi duduk para ksatria mengelilingi meja.']
+],[
+['Pengertian Kombinasi','Kombinasi adalah banyaknya cara memilih unsur tanpa memperhatikan urutan. Kelompok {A, B} sama dengan {B, A}.','Urutan tidak penting: {A,B} = {B,A}','A, B = unsur yang dipilih ke dalam kelompok','Dari 3 huruf A, B, C dipilih 2 huruf sekaligus. Ada berapa pilihan?','1) Urutan pengambilan diabaikan. 2) Pasangannya: {A,B}, {A,C}, {B,C} → 3 pilihan.','{A,B}   {A,C}   {B,C}','Memilih 3 anggota tim ekspedisi tanpa membedakan jabatan mereka.'],
+['Rumus Kombinasi','Banyaknya cara memilih r unsur dari n unsur berbeda tanpa memperhatikan urutan.','C(n,r) = n! / (r! · (n−r)!)','n = jumlah seluruh unsur; r = jumlah unsur yang dipilih','Hitung nilai C(5,2).','1) C(5,2) = 5! / (2! · 3!). 2) = (5 × 4) / (2 × 1) = 10 cara.','C(n,r) = C(n, n−r)','Memilih 2 dari 5 artefak sihir untuk dimasukkan ke dalam tas petualang.'],
+['Perbedaan Kombinasi dan Permutasi','Permutasi memperhatikan urutan posisi/jabatan, sedangkan kombinasi hanya memilih anggota kelompok tanpa urutan.','P(n,r) = C(n,r) · r!','P = permutasi; C = kombinasi; r! = permutasi unsur terpilih','Dari 5 siswa: bandingkan banyak cara memilih 2 wakil lomba vs memilih ketua dan wakil.','1) Wakil lomba (setara) → C(5,2) = 10. 2) Ketua & wakil (berbeda posisi) → P(5,2) = 20.','Urutan berpengaruh?\n Ya    → Permutasi\n Tidak → Kombinasi','NPC menguji ketelitianmu membedakan misi pemilihan tim (C) dan misi penentuan urutan (P).']
+],[
+['Permasalahan Sehari-hari','Prinsip kombinatorika digunakan untuk menghitung kemungkinan PIN, pelat nomor kendaraan, paket menu, hingga formasi duduk.','“atau” → + ; “dan” → × ; urutan penting → P ; tanpa urutan → C','Gunakan kata kunci konteks soal untuk menentukan strategi','Sebuah PIN ATM terdiri dari 4 angka (0–9) dan angka boleh berulang. Berapa banyak PIN yang mungkin?','1) Tersedia 4 digit posisi. 2) Setiap posisi dapat diisi 10 angka. 3) 10 × 10 × 10 × 10 = 10.000 PIN.','[10][10][10][10] = 10.000','Membuka kunci brankas digital desa dengan digit yang boleh berulang.'],
+['Penyelesaian Soal Cerita','Mengubah informasi soal cerita menjadi model matematika dengan mengidentifikasi syarat, banyak objek, dan aturan urutan.','Modelkan langkah → Cek syarat khusus → Pilih P / C / Perkalian','n = objek tersedia; r = objek yang diambil','Dari 6 kandidat dipilih ketua, wakil ketua, dan bendahara. Berapa banyak susunan pengurus?','1) Jabatan berbeda berarti urutan penting. 2) Gunakan permutasi: P(6,3) = 6 × 5 × 4 = 120 cara.','Baca → Tandai Syarat → Pilih Rumus → Hitung → Cek','Setiap tantangan di Pos 3 adalah simulasi masalah kontekstual yang harus dimodelkan.'],
+['Analisis Permasalahan Kompleks','Masalah dengan syarat khusus (seperti “minimal” atau “maksimal”) dipecah menjadi beberapa kasus terpisah atau menggunakan komplemen (Total − Kondisi yang dilarang).','Minimal 1 = Total semua cara − Cara tanpa unsur tersebut','Kasus = pembagian kondisi yang saling lepas','Dari 7 siswa putra dan 5 siswi putri akan dibentuk tim beranggotakan 4 orang dengan syarat minimal 1 putri. Berapa cara?','1) Semua cara: C(12,4) = 495. 2) Tim tanpa putri (semua putra): C(7,4) = 35. 3) Minimal 1 putri: 495 − 35 = 460 cara.','Semua (495) − Tanpa Putri (35) = 460','Ujian Boss Terakhir: gabungkan aturan perkalian, kombinasi, dan analisis kasus.']
+]];
+
+// [level 0-2, tipe, soal, jawaban, opsi, pembahasan]
+const Q=[[
+[0,'mc','Memilih 1 dari 5 buku bacaan ATAU 1 dari 3 majalah. Berapa banyak pilihan cara?','8',['8','15','2','53','35'],'Kata kunci “atau” menunjukkan kejadian saling lepas → aturan penjumlahan: 5 + 3 = 8 cara.'],
+[0,'sa','Hitung nilai dari 5!','120',0,'5! = 5 × 4 × 3 × 2 × 1 = 120.'],
+[0,'st','Ada 3 jalan dari kota A ke B dan 4 jalan dari kota B ke C. Berapa banyak rute dari A ke C melalui B?','12',0,'Dua tahap berurutan → aturan perkalian: 3 × 4 = 12 rute.'],
+[0,'mc','Nilai dari 6! / 4! adalah …','30',['30','2','720','1','24'],'6! / 4! = (6 × 5 × 4!) / 4! = 6 × 5 = 30.'],
+[1,'st','PIN ponsel terdiri atas 4 angka (0–9) dan angka boleh berulang. Berapa banyak PIN yang dapat dibuat?','10000',0,'Setiap digit memiliki 10 pilihan angka → 10 × 10 × 10 × 10 = 10.000 PIN.'],
+[1,'st','Pelat kode: 2 huruf berbeda (dari 26 huruf), diikuti 3 angka (0–9, boleh sama). Berapa banyak kode?','650000',0,'Huruf: 26 × 25 = 650. Angka: 10 × 10 × 10 = 1.000. Total = 650 × 1.000 = 650.000.'],
+[1,'sa','Berapa banyak bilangan 3 angka berbeda yang dapat disusun dari angka 1, 2, 3, 4, 5, 6?','120',0,'Ratusan 6 pilihan, puluhan 5 sisa, satuan 4 sisa → 6 × 5 × 4 = 120 bilangan.'],
+[1,'mc','Berapa banyak bilangan genap 2 angka berbeda dari angka {1, 2, 3, 4}?','6',['6','12','8','4','9'],'Satuan harus genap (2 atau 4 → 2 pilihan). Puluhan dipilih dari 3 angka tersisa → 3 × 2 = 6 bilangan.'],
+[2,'st','Bilangan 3 angka berbeda disusun dari angka 0, 1, 2, 3, 4, 5 yang nilainya kurang dari 400. Berapa banyak?','60',0,'Ratusan hanya boleh {1, 2, 3} → 3 pilihan. Puluhan = 5 sisa pilihan. Satuan = 4 sisa pilihan. Total = 3 × 5 × 4 = 60.'],
+[2,'sa','Hitung nilai (n+1)! / (n−1)! untuk n = 6','42',0,'(n+1)! / (n−1)! = (n+1) × n. Untuk n = 6: 7 × 6 = 42.']
+],[
+[0,'sa','Hitung nilai P(5,2)','20',0,'P(5,2) = 5! / (5−2)! = 5! / 3! = 5 × 4 = 20.'],
+[0,'sa','Berapa banyak cara menyusun 4 orang berdiri dalam satu baris lurus?','24',0,'Permutasi seluruh unsur: 4! = 4 × 3 × 2 × 1 = 24 cara.'],
+[0,'mc','Rumus permutasi r unsur yang diambil dari n unsur berbeda adalah …','n!/(n−r)!',['n!/(n−r)!','n!/(r!(n−r)!)','n!','(n−1)!','n!/r!'],'Rumus permutasi sebagian unsur adalah P(n,r) = n! / (n−r)!.'],
+[0,'sa','Berapa banyak susunan huruf berbeda dari kata “BOLA”?','24',0,'Keempat huruf berbeda (n = 4) → 4! = 24 susunan.'],
+[1,'sa','Berapa banyak susunan huruf berbeda dari kata “KAKI”?','12',0,'Total n = 4 huruf dengan huruf K muncul 2 kali → 4! / 2! = 24 / 2 = 12 susunan.'],
+[1,'st','Dari 6 siswa dipilih ketua, sekretaris, dan bendahara. Berapa banyak susunan pengurus yang mungkin?','120',0,'Jabatan berbeda sehingga urutan berpengaruh → P(6,3) = 6 × 5 × 4 = 120 cara.'],
+[1,'sa','Berapa banyak cara 5 orang duduk mengelilingi meja bundar?','24',0,'Permutasi siklis: (5−1)! = 4! = 24 cara.'],
+[1,'sa','Berapa banyak susunan huruf berbeda dari kata “MATEMATIKA”?','151200',0,'n = 10; M=2, A=3, T=2. P = 10! / (2! · 3! · 2!) = 3.628.800 / 24 = 151.200.'],
+[2,'st','5 siswa duduk berjajar; 2 siswa tertentu harus selalu duduk berdampingan. Berapa banyak cara?','48',0,'Ikat 2 siswa tersebut menjadi 1 kesatuan → ada 4 unit: 4! = 24 cara. Keduanya bisa bertukar tempat (2! = 2) → 24 × 2 = 48 cara.'],
+[2,'st','7 orang duduk melingkar; 2 orang tertentu harus selalu duduk berdampingan. Berapa banyak cara?','240',0,'Ikat 2 orang menjadi 1 unit → 6 unit duduk melingkar: (6−1)! = 5! = 120. Keduanya dapat bertukar posisi (×2) → 120 × 2 = 240 cara.']
+],[
+[0,'sa','Hitung nilai C(5,2)','10',0,'C(5,2) = 5! / (2! · 3!) = (5 × 4) / (2 × 1) = 10.'],
+[0,'sa','Hitung nilai C(7,3)','35',0,'C(7,3) = (7 × 6 × 5) / (3 × 2 × 1) = 35.'],
+[0,'mc','Manakah kejadian berikut yang menggunakan konsep kombinasi?','Memilih 3 anggota tim dari 8 orang',['Memilih 3 anggota tim dari 8 orang','Memilih ketua, wakil, sekretaris','Menyusun kode PIN 4 angka','Menyusun urutan juara 1, 2, 3','Menyusun huruf dari kata “BOLA”'],'Memilih anggota tim tanpa jabatan khusus tidak memperhatikan urutan → kombinasi.'],
+[0,'st','Dari 5 siswa akan dipilih 2 siswa untuk mengikuti lomba cerdas cermat. Berapa banyak pilihan pasangan?','10',0,'Pemilihan tim tanpa urutan → C(5,2) = 10 cara.'],
+[1,'st','Dari 6 putra dan 4 putri akan dipilih 3 orang sebagai panitia. Berapa banyak susunan panitia?','120',0,'Total kandidat = 10 orang → C(10,3) = (10 × 9 × 8) / 6 = 120 cara.'],
+[1,'sa','Hitung nilai C(10,8)','45',0,'Gunakan sifat simetri: C(10,8) = C(10,2) = (10 × 9) / 2 = 45.'],
+[1,'st','Dari 5 putra dan 4 putri dipilih tim 4 orang yang terdiri dari tepat 2 putra dan 2 putri. Berapa cara?','60',0,'Pilih 2 putra: C(5,2) = 10. Pilih 2 putri: C(4,2) = 6. Total = 10 × 6 = 60 cara.'],
+[1,'st','Dalam sebuah pertemuan, 8 orang saling berjabat tangan satu sama lain sekali. Berapa jabat tangan terjadi?','28',0,'Satu jabat tangan melibatkan 2 orang tanpa urutan → C(8,2) = (8 × 7) / 2 = 28 jabat tangan.'],
+[2,'st','Dari 7 putra dan 5 putri dipilih 4 orang pengurus dengan syarat minimal 1 putri. Berapa banyak cara?','460',0,'Semua kemungkinan: C(12,4) = 495. Tanpa putri (semua putra): C(7,4) = 35. Minimal 1 putri: 495 − 35 = 460 cara.'],
+[2,'st','Berapa banyak garis diagonal yang dimiliki oleh sebuah segi-8 beraturan?','20',0,'Hubungkan 2 titik sudut: C(8,2) = 28 garis. Kurangi 8 sisi luar segi-8 → 28 − 8 = 20 diagonal.']
+],[
+[0,'st','Sebuah kantin menyediakan 3 menu makanan dan 2 minuman. Jika dipilih 1 makanan dan 1 minuman, berapa paket?','6',0,'Aturan perkalian: 3 × 2 = 6 paket menu.'],
+[0,'st','Dari 4 kandidat akan dipilih ketua dan wakil ketua kelas. Berapa banyak susunan yang mungkin?','12',0,'Jabatan berbeda → permutasi P(4,2) = 4 × 3 = 12 cara.'],
+[0,'mc','Memilih 3 perwakilan kelas tanpa membedakan jabatan menggunakan konsep …','Kombinasi',['Kombinasi','Permutasi','Aturan penjumlahan','Permutasi siklis','Aturan perkalian'],'Tidak memperhatikan urutan jabatan → kombinasi.'],
+[0,'st','Berapa banyak cara menyusun 3 buku berbeda secara berjajar di atas rak?','6',0,'3! = 3 × 2 × 1 = 6 susunan.'],
+[1,'st','Dari 8 siswa dipilih ketua, sekretaris, dan bendahara OSIS. Berapa banyak susunan pengurus?','336',0,'Urutan jabatan penting → P(8,3) = 8 × 7 × 6 = 336 cara.'],
+[1,'st','Dari 8 butir soal ujian, seorang siswa diminta memilih 5 soal untuk dikerjakan. Berapa banyak pilihan soal?','56',0,'Urutan pengerjaan tidak dibedakan → C(8,5) = C(8,3) = (8 × 7 × 6) / 6 = 56 cara.'],
+[1,'st','Kode loker terdiri dari 1 huruf (A, B, atau C) diikuti 2 angka berbeda dari {1, 2, 3, 4}. Berapa banyak kode?','36',0,'Huruf = 3 pilihan. Dua angka berbeda = P(4,2) = 12. Total = 3 × 12 = 36 kode.'],
+[1,'st','Siswa wajib mengerjakan 5 dari 7 soal yang tersedia. Berapa banyak kombinasi soal yang dapat dipilih?','21',0,'C(7,5) = C(7,2) = (7 × 6) / 2 = 21 pilihan.'],
+[2,'st','Dari 6 putra dan 4 putri dipilih ketua, wakil, dan sekretaris (jabatan berbeda) dengan syarat ketua harus putri. Berapa cara?','288',0,'Ketua dipilih dari 4 putri = 4 cara. Sisa 2 jabatan dari 9 siswa tersisa = P(9,2) = 9 × 8 = 72. Total = 4 × 72 = 288 cara.'],
+[2,'st','Dibentuk tim 5 orang dari 5 putra dan 4 putri dengan syarat minimal 3 putra. Berapa banyak cara?','81',0,'Kasus 1 (3P, 2W): C(5,3)×C(4,2) = 10×6 = 60. Kasus 2 (4P, 1W): C(5,4)×C(4,1) = 5×4 = 20. Kasus 3 (5P, 0W): C(5,5) = 1. Total = 60 + 20 + 1 = 81 cara.']
+]];
+
+// Materi Utama per bab (disampaikan NPC di awal world): [pengertian bab, konsep dasar, kata kunci]
+const O=[
+['Aturan pencacahan adalah cara menghitung banyaknya kemungkinan hasil dari suatu kejadian tanpa harus menuliskan semuanya satu per satu. Kombinatorika dimulai dari sini.','Ada dua aturan dasar. Aturan penjumlahan dipakai bila pilihan saling lepas (hanya boleh salah satu). Aturan perkalian dipakai bila ada tahap-tahap yang dilakukan berurutan. Diagram pohon membantu mencatat semua kemungkinan, dan faktorial (n!) adalah perkalian bilangan berurutan dari n sampai 1 yang menjadi dasar permutasi dan kombinasi.','“atau” → dijumlahkan (+) · “dan” → dikalikan (×) · n! = n × (n−1) × … × 1 · 0! = 1'],
+['Permutasi adalah banyaknya cara menyusun unsur-unsur dengan memperhatikan urutan. Pada permutasi, susunan AB berbeda dengan BA.','Dasarnya adalah urutan penting. Ada beberapa jenis: permutasi seluruh unsur P(n,n) = n!, permutasi sebagian unsur P(n,r) = n!/(n−r)!, permutasi dengan unsur yang sama n!/(k₁!·k₂!·…), dan permutasi siklis (n−1)! untuk susunan melingkar.','urutan · susunan · jabatan · barisan · melingkar · huruf kembar'],
+['Kombinasi adalah banyaknya cara memilih unsur-unsur tanpa memperhatikan urutan. Pada kombinasi, kelompok {A, B} sama dengan {B, A}.','Dasarnya adalah yang dihitung hanya siapa yang terpilih, bukan urutannya. Rumusnya C(n,r) = n!/(r!(n−r)!). Hubungannya dengan permutasi: P(n,r) = C(n,r) × r!. Jika posisi atau jabatan dibedakan gunakan permutasi, jika tidak gunakan kombinasi.','memilih · tim · panitia · kelompok · tanpa urutan · C(n,r) = C(n, n−r)'],
+['Penerapan kombinatorika adalah menggunakan aturan pencacahan, permutasi, dan kombinasi untuk menyelesaikan masalah nyata seperti PIN, pelat nomor, susunan pengurus, dan pembentukan tim.','Langkahnya: baca soal, tandai syarat, pilih rumus yang tepat, hitung, lalu periksa. Untuk syarat khusus seperti “minimal” atau “maksimal”, pecah menjadi beberapa kasus atau gunakan komplemen (Total − Kondisi yang dilarang).','atau → + · dan → × · urutan penting → P · tanpa urutan → C · minimal 1 → Total − tanpa unsur itu']
+];
+
+const G=[
+'Memahami konsep dasar kombinatorika dan aturan pencacahan.',
+'Menjelaskan dan menerapkan aturan penjumlahan serta aturan perkalian.',
+'Menggunakan konsep faktorial dalam menyelesaikan permasalahan.',
+'Memahami konsep permutasi dan berbagai jenisnya.',
+'Memahami konsep kombinasi dan menerapkannya dalam permasalahan matematika.',
+'Membedakan penggunaan permutasi dan kombinasi dalam situasi yang berbeda.',
+'Menyelesaikan permasalahan kontekstual menggunakan prinsip kombinatorika.',
+'Mengembangkan kemampuan berpikir logis, kritis, dan sistematis.'
+];
+
+const SELF=['Belum memahami','Mulai memahami','Cukup memahami','Sangat memahami'];
+const LV=['Mudah','Sedang','Sulit'];
+const TP={mc:'Pilihan ganda',sa:'Isian singkat',st:'Soal cerita'};
+const TL=['Pemula','Penjelajah','Pencacah','Penyusun','Pemilih','Analis','Ahli','Master'];
+
+const app=document.getElementById('app');
+const init=()=>({name:'',goals:false,xp:0,w:[{},{},{},{}],finalRef:null,seen:{},cn:{},mk:{},got:{}});
+let S;try{S=JSON.parse(localStorage.getItem('mt_v2'))||init()}catch(e){S=init()}
+if(!S.w||S.w.length<4)S=init();
+S.w.forEach(w=>{if(w.pos2&&!w.p1l){w.p1l=1;w.p1lBest=w.pos2Best}delete w.pos2;delete w.pos2Best});
+const save=()=>{try{localStorage.setItem('mt_v2',JSON.stringify(S))}catch(e){}};
+const R=h=>{app.innerHTML=h;window.scrollTo(0,0)};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().replace(/[\s.,]/g,'');
+const mastery=p=>p>=85?'Sangat menguasai':p>=70?'Cukup menguasai':p>=50?'Mulai menguasai':'Belum menguasai';
+function on(id,f){const e=document.getElementById(id);if(e)e.onclick=f}
+
+// Status penyelesaian per world:
+// Pos 1 (Materi & Latihan): semua sub-materi dibaca (+30 XP) lalu Latihan 5 soal (+40 XP) -> w.p1l
+// Pos 2 (Tantangan Dasar): 5 soal tantangan dasar selesai (+40 XP) -> w.p2
+// Pos 3 (Tantangan Utama): 10 soal utama selesai -> w.score (0-100 disimpan sebagai skor utama bab!)
+const seenN=i=>Object.keys(S.w[i].seen||{}).length;
+const matDone=i=>!!S.w[i].main&&seenN(i)>=T[i].length;
+const latDone=i=>!!S.w[i].p1l;
+const pos1Done=i=>matDone(i)&&latDone(i);
+const pos2Done=i=>!!S.w[i].p2;
+const pos3Done=i=>S.w[i].score!=null;
+const worldDone=i=>pos1Done(i)&&pos2Done(i)&&pos3Done(i);
+const allWorldsDone=()=>[0,1,2,3].every(i=>worldDone(i));
+const totalSavedScore=()=>S.w.reduce((acc,w)=>acc+(w.score!=null?w.score:0),0);
+
+// Visual illustrations
+const bx=(t,c)=>`<span class=bx style='background:${c||'#6d4aff'}'>${t}</span>`,op=t=>`<b> ${t} </b>`,CL=['#6d4aff','#1c7ed6','#12a150','#e8590c','#d6336c'],GR='#12a150';
+const slots=a=>a.map((x,j)=>bx(x,CL[j%5])).join(op('×')),cap=t=>`<div class=m>${t}</div>`;
+const svgT=`<svg viewBox='0 0 300 150' width='100%' style='max-width:320px'><g stroke='#888' stroke-width='2' fill='none'><path d='M30 75L110 38M30 75L110 112M110 38L210 20M110 38L210 58M110 112L210 94M110 112L210 132'/></g><circle cx='30' cy='75' r='9' fill='#6d4aff'/><g style='fill:var(--t);font:14px sans-serif' text-anchor='middle'><text x='110' y='32'>A</text><text x='110' y='132'>G</text><text x='235' y='25'>AA</text><text x='235' y='63'>AG</text><text x='235' y='99'>GA</text><text x='235' y='137'>GG</text></g></svg>`;
+const svgC=`<svg viewBox='0 0 200 150' width='100%' style='max-width:240px'><circle cx='100' cy='75' r='42' fill='none' stroke='#6d4aff' stroke-width='3' stroke-dasharray='6 5'/><g font-size='26' text-anchor='middle'><text x='100' y='48'>🧑</text><text x='148' y='85'>👩</text><text x='100' y='128'>🧒</text><text x='52' y='85'>👴</text></g><g style='fill:var(--t);font:bold 13px sans-serif' text-anchor='middle'><text x='100' y='14'>A</text><text x='185' y='80'>B</text><text x='100' y='148'>C</text><text x='15' y='80'>D</text></g></svg>`;
+const ILL=[[
+`${[1,2,3].map(()=>bx('🛣️',CL[1])).join('')}${op('+')}${[1,2].map(()=>bx('🛤️',CL[3])).join('')}${op('=')}${bx(5,GR)}${cap('3 + 2 = 5 rute (pilih salah satu)')}`,
+`${[1,2,3].map(a=>bx('👕'+a)+op('→')+bx('👖1',CL[1])+bx('👖2',CL[1])).join('<br>')}<div>${bx(3)}${op('×')}${bx(2,CL[1])}${op('=')}${bx(6,GR)}</div>`,
+`${svgT}${cap('Lemparan 1 → Lemparan 2: 4 hasil')}`,
+`${slots([5,4,3,2,1])}${op('=')}${bx(120,GR)}${cap('5! = 120')}`],[
+`${bx('A')}${bx('B',CL[1])}${op('≠')}${bx('B',CL[1])}${bx('A')}${cap('Urutan berbeda = susunan berbeda')}`,
+`${['ABC','ACB','BAC','BCA','CAB','CBA'].map(s=>bx(s)).join('')}${cap('3! = 6 susunan')}`,
+`${slots([5,4,3])}${op('=')}${bx(60,GR)}${cap('Ketua · Wakil · Sekretaris')}`,
+`${['K','A','T','A','K'].map(s=>bx(s,s=='K'?CL[3]:s=='A'?CL[1]:GR)).join('')}${cap('5! ÷ (2! × 2!) = 30 (huruf kembar berwarna sama)')}`,
+`${svgC}${cap('Diputar tetap sama → (4−1)! = 6')}`],[
+`${['A,B','A,C','B,C'].map(s=>bx('{'+s+'}',GR)).join('')}${cap('3 pilihan, urutan tidak penting')}`,
+`${['🍎','🍌','🍇','🍊','🍓'].map((e,j)=>bx(e,j<2?GR:'#99a')).join('')}${cap('Pilih 2 dari 5 → C(5,2) = 10 cara')}`,
+`<table style='width:100%'><tr><td>${bx('P')}${cap('Urutan penting<br>AB ≠ BA')}</td><td>${bx('C',GR)}${cap('Urutan tidak penting<br>AB = BA')}</td></tr></table>${cap('P(n,r) = C(n,r) × r!')}`],[
+`${slots([10,10,10,10])}${op('=')}${bx('10.000',GR)}${cap('PIN 4 angka')}`,
+`${['Baca','Tandai','Pilih rumus','Hitung','Cek'].map((s,j)=>bx(s,CL[j])).join(op('→'))}`,
+`${bx('Semua 495')}${op('−')}${bx('Tanpa putri 35',CL[4])}${op('=')}${bx(460,GR)}${cap('Minimal 1 putri')}`]];
+
+function xpb(){
+  const x=S.xp||0,l=Math.floor(x/200)+1;
+  return `<div class=m>🏅 Lv ${l} ${TL[Math.min(l-1,7)]} &middot; ⭐ ${x} XP &middot; 🏆 Skor Tersimpan: <b>${totalSavedScore()}</b>/400</div><div class=bar><i style='width:${(x%200)/2}%'></i></div>`;
+}
+
+// 1. TUJUAN PEMBELAJARAN (Muncul sebelum masuk world pertama)
+function goals(){
+  WM=-1;
+  R(`<div class=card>
+    <div class=npc>🎯</div>
+    <h1>MathTopia</h1>
+    <p class=m>Media Pembelajaran Kombinatorika · SMA Kelas XII</p>
+    <h3>1. Tujuan Pembelajaran</h3>
+    <p>Setelah menyelesaikan seluruh pembelajaran di MathTopia, peserta didik diharapkan mampu:</p>
+    <ol>${G.map(g=>`<li>${g}</li>`).join('')}</ol>
+    ${S.goals?'':`<label><b>Nama Petualang:</b></label><input id=nm placeholder="Ketik namamu..." value="${esc(S.name)}"><button class=btn id=st>Mulai Petualangan ▶</button>`}
+    ${S.goals?'<button class="btn sec" id=bk>Kembali</button>':''}
+  </div>`);
+  on('st',()=>{
+    S.name=document.getElementById('nm').value.trim()||'Petualang';
+    S.goals=true;save();hub();
+  });
+  on('bk',()=>S.goals?hub():menu());
+}
+
+// PETA DUNIA (HUB)
+function hub(){
+  if(!S.goals)return goals();
+  WM=-1;
+  const tot=W.filter((_,i)=>worldDone(i)).length;
+  const allDone=allWorldsDone();
+  R(`<div class='card hd'>
+    <div class=tt2>PETA MATHTOPIA</div>
+    <div class=m>Halo, <b>${esc(S.name)}</b>! (${tot}/4 Bab Selesai)</div>
+    ${xpb()}
+  </div>`+
+  W.map((w,i)=>{
+    const open=i===0||worldDone(i-1);
+    const p1=pos1Done(i),p2=pos2Done(i),p3=pos3Done(i);
+    return `<div class="card ${open?'':'lock'}">
+      <h3>${w.e} Bab ${i+1}: ${w.n}</h3>
+      <div class=m>${worldDone(i)?'✅ Bab Tuntas &middot; Skor Tersimpan (Pos 3): <b>'+S.w[i].score+'</b>':open?'Terbuka — Selesaikan Pos 1, Pos 2, dan Pos 3':'🔒 Selesaikan Bab sebelumnya'}</div>
+      <div class=pos-grid>
+        <div class="pos-pill ${p1?'done':''}"><b>Pos 1: Materi &amp; Latihan</b><br>${p1?'✅ Tuntas':'🗣️'+(S.w[i].main?'✓':'-')+' 📖'+seenN(i)+'/'+T[i].length+' 📝'+(latDone(i)?'✓':'-')}</div>
+        <div class="pos-pill ${p2?'done':''}"><b>Pos 2: Tantangan Dasar</b><br>${p2?'✅ +40 XP':'🎯 Belum'}</div>
+        <div class="pos-pill ${p3?'done':''}"><b>Pos 3: Tantangan</b><br>${p3?'🏆 Skor: '+S.w[i].score:'⚔️ Nilai Utama'}</div>
+      </div>
+      ${open?`<button class=btn data-w=${i}>${worldDone(i)?'Jelajahi Ulang Bab '+(i+1):'Masuk World '+(i+1)+' ▶'}</button>`:''}
+    </div>`;
+  }).join('')+
+  `<div class="card ${allDone?'':'lock'}">
+    <h3>🪞 Gerbang Refleksi Akhir (Setelah Semua Materi)</h3>
+    <div class=m>${allDone?(S.finalRef?'✅ Refleksi Akhir telah diisi &middot; Lihat Evaluasi':'🎉 Semua materi Bab 1–4 telah selesai! Isi Refleksi Akhir sekarang.'):'🔒 Selesaikan seluruh materi & tantangan (Bab 1–4) untuk membuka Refleksi Akhir.'}</div>
+    ${allDone?`<button class="btn okbtn" id=fref>${S.finalRef?'📋 Lihat / Edit Refleksi Akhir':'🪞 Isi Refleksi Akhir (+100 XP)'}</button>`:''}
+  </div>
+  <nav>
+    <button class="btn sec" id=lc>📚 Learning Center</button>
+    <button class="btn sec" id=pf>👤 Profil &amp; Skor</button>
+    <button class="btn sec" id=mn>🏠 Menu Utama</button>
+  </nav>`);
+  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>explore(+b.dataset.w));
+  on('fref',()=>finalReflect());
+  on('lc',()=>LC());
+  on('pf',()=>profil());
+  on('mn',menu);
+}
+
+// 2. MATERI PEMBELAJARAN (POS 1)
+function chkBonus(i){
+  const w=S.w[i];
+  if(matDone(i)&&!w.pos1Bonus){w.pos1Bonus=true;S.xp=(S.xp||0)+30;return '🎉 Seluruh materi Pos 1 Bab '+(i+1)+' tuntas! +30 XP. Lanjut ke Latihan Pos 1!'}
+  return '';
+}
+
+// MATERI UTAMA (disampaikan NPC di awal world)
+function mainMateri(i,mode){
+  const w=S.w[i],o=O[i],isNew=!w.main;
+  w.main=1;
+  if(isNew)S.xp=(S.xp||0)+10;
+  const bonus=chkBonus(i);
+  save();
+  R(`${isNew?'<div class=tag>⭐ +10 XP Materi Utama</div>':''}${bonus?`<div class="tag g">${bonus}</div>`:''}
+    <div class=card style='display:flex;gap:12px;align-items:center;padding:10px'>
+      <canvas id=np width=8 height=8 style='width:48px;height:48px;image-rendering:pixelated'></canvas>
+      <div><b>${W[i].npc} · Materi Utama</b><div class=m>${W[i].e} Bab ${i+1}: ${W[i].n}</div></div>
+    </div>
+    <div class=card><h2>Materi Utama: ${W[i].n}</h2>
+      <div class=lbl>Pengertian</div><div>${esc(o[0])}</div>
+      <div class=lbl>Konsep Dasar</div><div>${esc(o[1])}</div>
+      <div class=lbl>Kata Kunci</div><div>${esc(o[2])}</div>
+      <div class=lbl>Peta Sub-Materi (Pos 1)</div>
+      ${T[i].map((t,k)=>`<div class=m>${(w.seen||{})[k]?'✅':'⬜'} ${k+1}. ${t[0]}</div>`).join('')}
+    </div>
+    <button class="btn sec" id=bk>${mode===0?'◀ Kembali ke Arena World':'◀ Kembali ke Learning Center'}</button>`);
+  const cx=document.getElementById('np').getContext('2d');
+  SP.N.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){cx.fillStyle=PAL[ch];cx.fillRect(x,y,1,1)}}));
+  on('bk',()=>mode===0?explore(i):LC());
+}
+
+function materi(i,k,mode){
+  // mode: 0 = dari explore/Pos 1, 1 = dari Learning Center
+  const w=S.w[i];
+  w.seen=w.seen||{};
+  const isNew=!w.seen[k];
+  w.seen[k]=1;
+  if(isNew)S.xp=(S.xp||0)+10;
+
+  const bonusMsg=chkBonus(i);
+  save();
+
+  const t=T[i][k];
+  const L=['Pengertian','Rumus','Keterangan Simbol','Contoh Soal','Langkah Penyelesaian','Ilustrasi Visual','Penerapan dalam Gameplay'];
+  const body=[t[1],t[2],t[3],t[4],t[5],'',t[7]].map((x,j)=>
+    j===5
+      ? `<div class=lbl>${L[j]}</div><div class=ill>${ILL[i][k]}</div><pre>${esc(t[6])}</pre>`
+      : `<div class=lbl>${L[j]}</div><div>${esc(x)}</div>`
+  ).join('');
+  const last=k===T[i].length-1;
+
+  R(`${isNew?'<div class=tag>⭐ +10 XP Membaca Materi</div>':''}
+    ${bonusMsg?`<div class="tag g">${bonusMsg}</div>`:''}
+    <div class=card style='display:flex;gap:12px;align-items:center;padding:10px'>
+      <canvas id=np width=8 height=8 style='width:48px;height:48px;image-rendering:pixelated'></canvas>
+      <div><b>${W[i].npc} · Pos 1: Materi &amp; Latihan</b><div class=m>${W[i].n} (${k+1}/${T[i].length})</div></div>
+    </div>
+    <div class=card><h2>${t[0]}</h2>${body}</div>
+    <nav>
+      ${k>0?'<button class="btn sec" id=pv>◀ Sebelumnya</button>':''}
+      ${!last?'<button class=btn id=nx>Berikutnya ▶</button>':''}
+    </nav>
+    ${last&&mode===0?(matDone(i)?`<button class="btn okbtn" id=p2>Lanjut ke Pos 1: Latihan Soal ▶</button>`:`<p class=m>Dengarkan juga Materi Utama dari NPC di awal world, lalu Latihan Pos 1 akan terbuka.</p>`):''}
+    ${last&&mode===1?(matDone(i)?`<button class=btn id=q1>📝 Pos 1: Latihan Soal Bab ${i+1}</button>`:`<p class=m>Baca juga Materi Utama bab ini di Learning Center, lalu Latihan Pos 1 akan terbuka.</p>`):''}
+    <button class="btn sec" id=bk>${mode===0?'◀ Kembali ke Arena World':'◀ Kembali ke Learning Center'}</button>`);
+
+  const cx=document.getElementById('np').getContext('2d');
+  SP.N.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){cx.fillStyle=PAL[ch];cx.fillRect(x,y,1,1)}}));
+
+  on('pv',()=>materi(i,k-1,mode));
+  on('nx',()=>materi(i,k+1,mode));
+  on('p2',()=>startPosQuest(i,1));
+  on('q1',()=>startPosQuest(i,1,true));
+  on('bk',()=>mode===0?explore(i):LC());
+}
+
+// 3. LATIHAN SOAL & TANTANGAN (POS 2 & POS 3)
+// posType: 2 = Pos 2 Latihan (5 soal dasar-menengah, poin tambahan +40 XP), 3 = Pos 3 Tantangan (10 soal lengkap, nilai 0-100 disimpan!)
+function startPosQuest(i,posType,fromLC=false){
+  const qs=posType===1
+    ? Q[i].slice(0,5) // Pos 1 Latihan: 5 soal terbimbing
+    : posType===2
+      ? Q[i].slice(5,10) // Pos 2 Tantangan Dasar: 5 soal
+      : Q[i].slice(0,10); // Pos 3 Tantangan Utama: 10 soal lengkap
+  let k=0,ok=0;
+
+  function show(){
+    const q=qs[k];
+    const opts=q[1]==='mc'?shuf(q[4].slice()):null;
+    const badge=posType===1?'Pos 1: Latihan Terbimbing (Poin Tambahan)':posType===2?'Pos 2: Tantangan Dasar (Poin Tambahan)':'Pos 3: Tantangan Utama (Skor Disimpan)';
+    R(`<div class=m>${W[i].e} Bab ${i+1}: ${W[i].n} &middot; Soal ${k+1}/${qs.length}</div>
+      <div class=card>
+        <span class=tag>${badge}</span>
+        <span class=tag>${LV[q[0]]}</span>
+        <span class=tag>${TP[q[1]]}</span>
+        <p style="font-size:17px;margin-top:12px"><b>${q[2]}</b></p>
+        ${opts
+          ? opts.map((o,ix)=>`<button class=opt data-v="${esc(o)}"><b>${'ABCDE'[ix]}.</b> ${o}</button>`).join('')
+          : '<input id=a inputmode=numeric placeholder="Ketik jawaban (angka saja)..." autocomplete=off><button class=btn id=c>Periksa Jawaban</button>'}
+      </div>
+      <div id=fb></div>`);
+
+    const fin=v=>{
+      const r=q[1]==='mc'?v===q[3]:norm(v)===norm(q[3]);
+      let gx=0;
+      if(r){
+        ok++;
+        if(!(S.got=S.got||{})[q[2]]){
+          S.got[q[2]]=1;
+          gx=posType!==3?5:[10,15,25][q[0]];
+          S.xp=(S.xp||0)+gx;
+          save();
+        }
+      }
+      document.querySelectorAll('.opt').forEach(b=>{
+        b.disabled=true;
+        if(b.dataset.v===q[3])b.classList.add('ok');
+        else if(b.dataset.v===v)b.classList.add('no');
+      });
+      const a=document.getElementById('a');
+      if(a){a.disabled=true;const cb=document.getElementById('c');if(cb)cb.remove();}
+
+      document.getElementById('fb').innerHTML=`<div class="card ${r?'ok':'no'}">
+        <b>${r?'✅ Benar!'+(gx?' (+'+gx+' XP)':''):'❌ Belum tepat. Jawaban yang benar: '+q[3]}</b>
+        <div class=lbl>Pembahasan Langkah demi Langkah</div>
+        <div>${q[5]}</div>
+      </div>
+      <button class=btn id=n>${k+1<qs.length?'Soal Berikutnya ▶':'Lihat Hasil Pos '+posType}</button>`;
+      on('n',()=>{k++;k<qs.length?show():finishPos()});
+    };
+
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>fin(b.dataset.v));
+    const c=document.getElementById('c');
+    if(c){
+      c.onclick=()=>{
+        const inp=document.getElementById('a'),v=inp.value.trim();
+        if(!v)return;
+        if(!/^\d[\d.,\s]*$/.test(v)){
+          inp.style.borderColor='#d92d4a';inp.focus();
+          document.getElementById('fb').innerHTML='<div class="card no"><b>⚠️ Jawaban harus berupa angka.</b><br>Huruf atau kata tidak bisa dikirim. Ketik angkanya saja, lalu tekan Periksa Jawaban.</div>';
+          return;
+        }
+        inp.style.borderColor='';
+        fin(v);
+      };
+      document.getElementById('a').onkeydown=e=>{if(e.key==='Enter')c.click()};
+    }
+  }
+
+  function finishPos(){
+    const n=qs.length,p=Math.round((ok/n)*100),w=S.w[i];
+    if(posType!==3){
+      const L1=posType===1,key=L1?'p1l':'p2',bk=key+'Best',nm=L1?'Pos 1 (Latihan)':'Pos 2 (Tantangan Dasar)';
+      let bonus=0;
+      if(!w[key]){w[key]=1;bonus=40;S.xp=(S.xp||0)+bonus}
+      w[bk]=Math.max(w[bk]||0,p);
+      save();
+      R(`<div class=card style="text-align:center">
+        <div class=npc>${p>=70?'🌟':'📘'}</div>
+        <h2>${nm} Selesai!</h2>
+        <p>Skor: <b>${p}</b> (Benar ${ok} dari ${n} soal)</p>
+        ${bonus?`<div class="tag g">🎉 Poin Tambahan ${L1?'Pos 1':'Pos 2'}: +${bonus} XP!</div>`:`<div class=tag>${L1?'Pos 1':'Pos 2'} Sudah Tuntas</div>`}
+        <p class=m>Kembali ke world lalu berjalan menuju <b>${L1?'Pos 2 (Tantangan Dasar)':'Pos 3 (Tantangan Utama)'}</b>${L1?'':' untuk menyimpan skor utama bab ini'}!</p>
+      </div>
+      <button class="btn okbtn" id=bk>🗺️ Kembali ke World</button>`);
+      on('bk',()=>explore(i));
+    }else{
+      // Pos 3: Tantangan Utama (nilai 0-100 disimpan secara permanen sebagai skor bab)
+      w.tries=(w.tries||0)+1;
+      let bonus=0;
+      if(w.score==null){
+        bonus=100;
+        S.xp=(S.xp||0)+bonus;
+      }
+      if(w.score==null||p>=w.score){
+        w.score=p;
+        w.c=ok;
+        w.t=n;
+      }
+      save();
+      const allDone=allWorldsDone();
+      R(`<div class=card style="text-align:center">
+        <div class=npc>${p>=70?'🏆':'💪'}</div>
+        <h2>Pos 3 (Tantangan) Selesai!</h2>
+        <p style="font-size:18px">Nilai Tersimpan: <b>${w.score}</b> / 100</p>
+        <p>Percobaan ini: <b>${p}</b> (Benar <b>${ok}</b> &middot; Salah <b>${n-ok}</b> dari ${n} soal)</p>
+        <p>Tingkat Penguasaan: <b>${mastery(w.score)}</b></p>
+        ${bonus?`<div class="tag g">🏆 Bonus Tantangan Utama: +${bonus} XP!</div>`:''}
+        <p class=m>Nilai Pos 3 ini resmi disimpan di Profil &amp; Peta MathTopia.</p>
+      </div>
+      ${allDone?`<button class="btn okbtn" id=rf>🪞 Semua Materi Selesai! Buka Refleksi Akhir ▶</button>`:''}
+      <button class=btn id=rp>🔁 Ulangi Tantangan Pos 3 (Perbaiki Nilai)</button>
+      <button class="btn sec" id=mt>📖 Baca Materi Pos 1 Lagi</button>
+      <button class="btn sec" id=bk>${fromLC?'Kembali ke Learning Center':'Kembali ke Peta Dunia'}</button>`);
+      on('rf',()=>finalReflect());
+      on('rp',()=>startPosQuest(i,3,fromLC));
+      on('mt',()=>materi(i,0,fromLC?1:0));
+      on('bk',()=>fromLC?LC():hub());
+    }
+  }
+  show();
+}
+
+// 4. REFLEKSI & EVALUASI PEMBELAJARAN (PALING AKHIR SETELAH SEMUA MATERI SELESAI)
+function finalReflect(){
+  WM=-1;
+  const r=S.finalRef||{};
+  const ta=(id,l)=>`<label><b>${l}</b></label><textarea id=${id} rows=2 placeholder="Tuliskan jawaban refleksimu...">${esc(r[id])}</textarea>`;
+  R(`<div class=card>
+    <div class=npc>🪞</div>
+    <h2>4. Refleksi Pembelajaran Akhir</h2>
+    <p class=m>Selamat! Kamu telah menyelesaikan seluruh materi dan tantangan dari Bab 1 hingga Bab 4.</p>
+    <h3>A. Refleksi Pemahaman</h3>
+    ${ta('r1','1. Apa saja konsep utama kombinatorika yang telah kamu pelajari dari seluruh bab?')}
+    ${ta('r2','2. Materi bab mana yang paling mudah kamu pahami? Mengapa?')}
+    ${ta('r3','3. Materi bab mana yang masih terasa sulit dipahami?')}
+    ${ta('r4','4. Bagaimana kamu dapat menerapkan konsep kombinatorika dalam kehidupan sehari-hari?')}
+
+    <h3>B. Penilaian Diri</h3>
+    <p class=m>Pilih skala pemahamanmu secara keseluruhan:</p>
+    ${SELF.map((s,j)=>`<label class=opt style="font-weight:500"><input type=radio name=sf value=${j+1} ${r.sf===j+1?'checked':''} style="width:auto;margin-right:10px">${j+1}. ${s}</label>`).join('')}
+
+    <h3>C. Refleksi Pengalaman Belajar</h3>
+    ${ta('e1','1. Apakah permainan MathTopia membantumu memahami materi kombinatorika?')}
+    ${ta('e2','2. Aktivitas apa (Pos 1 Materi &amp; Latihan, Pos 2 Tantangan Dasar, atau Pos 3 Tantangan Utama) yang paling membantu proses belajarmu?')}
+    ${ta('e3','3. Kesulitan apa yang kamu temui selama menyelesaikan quest di tiap world?')}
+
+    <button class="btn okbtn" id=sv>Simpan Refleksi &amp; Lihat Evaluasi Akhir ▶</button>
+    <button class="btn sec" id=bk>Kembali ke Peta</button>
+  </div>`);
+
+  on('sv',()=>{
+    const s=document.querySelector('[name=sf]:checked');
+    if(!s){
+      const b=document.getElementById('sv');
+      b.textContent='⚠️ Pilih skala pemahaman (1–4) terlebih dahulu!';
+      return;
+    }
+    const o={sf:+s.value};
+    ['r1','r2','r3','r4','e1','e2','e3'].forEach(x=>o[x]=document.getElementById(x).value.trim());
+    if(!S.finalRef)S.xp=(S.xp||0)+100;
+    S.finalRef=o;
+    save();
+    finalSummary();
+  });
+  on('bk',hub);
+}
+
+function recs(){
+  const a=[];
+  S.w.forEach((w,i)=>{
+    if(w.score==null){
+      a.push(`Bab ${i+1} (${W[i].n}): Belum menyelesaikan Pos 3 (Tantangan Utama).`);
+    }else if(w.score<70){
+      a.push(`Bab ${i+1} (${W[i].n}): Nilai tersimpan ${w.score} (< 70). Pelajari kembali materi Pos 1 dan ulangi Pos 3.`);
+    }
+  });
+  if(S.finalRef&&S.finalRef.sf<=2){
+    a.push(`Penilaian dirimu masih di tingkat "${SELF[S.finalRef.sf-1]}". Disarankan mengulang Latihan Pos 1 dan Tantangan Dasar Pos 2 pada bab yang dirasa sulit.`);
+  }
+  if(S.finalRef&&S.finalRef.r3){
+    a.push(`Catatan kesulitanmu: “${esc(S.finalRef.r3)}” — tinjau kembali contoh soal dan ilustrasi visualnya di Learning Center.`);
+  }
+  return a;
+}
+
+function finalSummary(){
+  WM=-1;
+  const doneScores=S.w.filter(w=>w.score!=null);
+  const avg=doneScores.length?Math.round(doneScores.reduce((a,w)=>a+w.score,0)/doneScores.length):0;
+  const totBenar=S.w.reduce((a,w)=>a+(w.c||0),0);
+  const totSoal=S.w.reduce((a,w)=>a+(w.t||0),0);
+  const totMateri=S.w.reduce((a,w)=>a+Object.keys(w.seen||{}).length,0);
+  const maxMateri=T.reduce((a,t)=>a+t.length,0);
+  const rc=recs();
+
+  R(`<div class=card>
+    <div class=npc>🎓</div>
+    <h2>D. Evaluasi Pembelajaran Akhir</h2>
+    <p>Nama Siswa: <b>${esc(S.name)}</b></p>
+    <p>Materi yang telah diselesaikan: <b>${totMateri} / ${maxMateri} sub-materi</b> (4 Bab)</p>
+    <p>Total Skor Tersimpan (Pos 3): <b>${totalSavedScore()} / 400</b> (Rata-rata: <b>${avg}</b>)</p>
+    <p>Total Jawaban Benar &amp; Salah (Pos 3): <b>${totBenar} Benar</b> &middot; <b>${totSoal-totBenar} Salah</b> (dari ${totSoal} soal)</p>
+    <p>Tingkat Penguasaan Materi: <b>${mastery(avg)}</b></p>
+    ${S.finalRef?`<p>Penilaian Diri Siswa: <b>${SELF[S.finalRef.sf-1]}</b></p>`:''}
+    <div class=lbl>Rincian Nilai Tersimpan Per Bab</div>
+    ${W.map((w,i)=>{
+      const x=S.w[i];
+      return `<div class=m>• Bab ${i+1} (${w.n}): <b>${x.score!=null?x.score:'Belum'}</b> ${x.score!=null?`(Benar ${x.c}/${x.t})`:''}</div>`;
+    }).join('')}
+    <div class=lbl>Rekomendasi Materi yang Perlu Dipelajari Kembali</div>
+    ${rc.length?rc.map(r=>`<p>• ${r}</p>`).join(''):'<p>🌟 Luar biasa! Kamu telah menguasai seluruh materi kombinatorika dengan sangat baik.</p>'}
+  </div>
+  <button class=btn id=h>Kembali ke Peta MathTopia</button>
+  <button class="btn sec" id=pf>👤 Lihat Profil Lengkap</button>`);
+  on('h',hub);
+  on('pf',profil);
+}
+
+// PROFIL PEMAIN
+function profil(){
+  WM=-1;
+  const d=S.w.filter(w=>w.score!=null);
+  const avg=d.length?Math.round(d.reduce((a,w)=>a+w.score,0)/d.length):0;
+  const rc=recs();
+  R(`<div class=card>
+    <h2>👤 Profil: ${esc(S.name)}</h2>
+    ${xpb()}
+    <p>Rata-rata Nilai Pos 3: <b>${avg}</b> &middot; Status: <b>${d.length?mastery(avg):'Belum ada nilai'}</b></p>
+    <p>Status Refleksi Akhir: <b>${S.finalRef?'✅ Selesai':'⏳ Terbuka setelah semua materi bab 1–4 tuntas'}</b></p>
+  </div>
+  ${W.map((w,i)=>{
+    const x=S.w[i];
+    return `<div class=card>
+      <b>${w.e} Bab ${i+1}: ${w.n}</b>
+      <div class=m>Pos 1 (Materi &amp; Latihan): ${pos1Done(i)?'✅ Tuntas (Latihan terbaik '+x.p1lBest+')':'⏳ Materi Utama '+(x.main?'✓':'belum')+' · Sub-materi '+seenN(i)+'/'+T[i].length+' · Latihan '+(latDone(i)?'✓':'belum')}</div>
+      <div class=m>Pos 2 (Tantangan Dasar): ${pos2Done(i)?'✅ Tuntas (+40 XP · Skor terbaik '+x.p2Best+')':'⏳ Belum'}</div>
+      <div class=m>Pos 3 (Tantangan - Skor Utama): <b>${x.score!=null?x.score+' / 100 (Benar '+x.c+'/'+x.t+')':'Belum dikerjakan'}</b></div>
+    </div>`;
+  }).join('')}
+  <div class=card>
+    <div class=lbl>Rekomendasi Belajar</div>
+    ${rc.length?rc.map(r=>`<p>• ${r}</p>`).join(''):'<p class=m>Semua bab sudah dikuasai dengan baik!</p>'}
+  </div>
+  <button class="btn sec" id=bk>Kembali ke Peta</button>
+  <button class="btn sec" id=rs>Reset Progres</button>`);
+  on('bk',hub);
+  on('rs',()=>{
+    const b=document.getElementById('rs');
+    if(b.dataset.s){S=init();save();goals()}
+    else{b.dataset.s=1;b.textContent='⚠️ Tekan lagi untuk konfirmasi hapus semua data'}
+  });
+}
+
+// LEARNING CENTER TERPADU
+function LC(){
+  WM=-1;
+  const allDone=allWorldsDone();
+  R(`<div class=card>
+    <h2>📚 Learning Center</h2>
+    <p class=m>Akses seluruh komponen pembelajaran MathTopia secara terpadu.</p>
+  </div>
+  <button class="btn sec" id=g>1. 🎯 Tujuan Pembelajaran</button>
+  ${W.map((w,i)=>`<div class=card>
+    <b>${w.e} Bab ${i+1}: ${w.n}</b>
+    <div class=lbl>2. Materi Pembelajaran (Pos 1)</div>
+    <button class=opt data-main=${i}>🧑‍🏫 Materi Utama (${w.n}) ${S.w[i].main?'✅':''}</button>
+    ${T[i].map((t,k)=>`<button class=opt data-m="${i},${k}">📖 ${t[0]} ${(S.w[i].seen||{})[k]?'✅':''}</button>`).join('')}
+    <div class=lbl>3. Latihan Soal &amp; Tantangan</div>
+    <nav>
+      ${[[1,'📝 Pos 1: Latihan (5 Soal)',matDone(i),'Baca Materi Utama & semua sub-materi dulu'],[2,'🎯 Pos 2: Tantangan Dasar (5 Soal)',pos1Done(i),'Selesaikan Pos 1'],[3,'⚔️ Pos 3: Tantangan Utama (10 Soal)',pos2Done(i),'Selesaikan Pos 2']].map(([t,l,ok,why])=>`<button class="btn ${ok?(t===3?'':'sec'):'sec lock'}" data-q="${i},${t}" data-why="${why}">${ok?l:'🔒 '+l.slice(3)}</button>`).join('')}
+    </nav>
+  </div>`).join('')}
+  <div class=card>
+    <div class=lbl>4. Refleksi &amp; Evaluasi Akhir</div>
+    <p class=m>${allDone?'Seluruh materi telah selesai. Kamu dapat mengisi refleksi akhir atau melihat hasil evaluasi.':'Selesaikan semua materi & tantangan (Bab 1–4) untuk membuka Refleksi Akhir.'}</p>
+    ${allDone?`<button class="btn okbtn" id=fr>🪞 Buka Refleksi &amp; Evaluasi Akhir</button>`:''}
+  </div>
+  <button class="btn sec" id=pf>👤 Profil &amp; Hasil Belajar</button>
+  <button class=btn id=bk>Kembali ke Peta</button>`);
+
+  on('g',goals);
+  on('pf',profil);
+  on('bk',hub);
+  on('fr',finalReflect);
+  document.querySelectorAll('[data-main]').forEach(b=>b.onclick=()=>mainMateri(+b.dataset.main,1));
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.m.split(',');materi(+a,+c,1)});
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+    const[i,t]=b.dataset.q.split(',').map(Number);
+    const ok=t===1?matDone(i):t===2?pos1Done(i):pos2Done(i);
+    if(!ok){b.textContent='⚠️ '+b.dataset.why+' dulu';return}
+    startPosQuest(i,t,true);
+  });
+}
+
+// PLATFORMER ENGINE (3 POS PER BAB + IN-GAME CONTROLLER TANPA WASD)
+let WM=-1,EXT=null;
+const POS={};
+const PAL={r:'#e52521',s:'#ffcc99',k:'#222',b:'#2b5cd6',y:'#ffd23f',w:'#fff',g:'#3aa655',d:'#8b5a2b',p:'#7e57c2',n:'#5a3a1a',R:'#c0522d',N:'#7a2e12',e:'#9be564',x:'#b8a58a'};
+const SP={
+P:['..rrrr..','.rrrrrrr','.sskssk.','.ssssss.','..bbbb..','.bbbbbb.','.bb..bb.','.kk..kk.'],
+P2:['..rrrr..','.rrrrrrr','.sskssk.','.ssssss.','..bbbb..','.bbbbbb.','..bbbb..','..kkkk..'],
+E:['........','..kkkk..','.krrrrk.','rwkrrwkr','rrrrrrrr','krrrrrrk','.kk..kk.','........'],
+N:['...pp...','..pppp..','.pppppp.','..sksk..','..wwww..','.pwwwwp.','.pwwwwp.','.pp..pp.'],
+Q:['nyyyyyyn','yywwwwyy','yyyyywyy','yyyywyyy','yyyywyyy','yyyyyyyy','yyyywyyy','nyyyyyyn'],
+B:['NNNNNNNN','RRRNRRRR','RRRNRRRR','NNNNNNNN','RRRRRNRR','RRRRRNRR','NNNNNNNN','RRRNRRRR'],
+G:['gggggggg','geggggeg','dnddddnd','dddddddd','ddnddddd','dddddndd','dnddddnd','dddddddd'],
+D:['ddddnddd','dnddddnd','dddddddd','ddnddddd','dddddndd','dnddddnd','dddddddd','ddnddddd'],
+C:['..yyyy..','.yywyyy.','yyywyyyy','yyywyyyy','yyywyyyy','yyyyyyyy','.yyyyyy.','..yyyy..']
+};
+
+// Hanya tombol Panah & Spasi (WASD dihapus total)
+const KEY={l:0,r:0,j:0};
+const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j'};
+['keydown','keyup'].forEach((t,v)=>addEventListener(t,e=>{
+  const k=KM[e.key];
+  if(k&&document.getElementById('cv')){KEY[k]=1-v;e.preventDefault()}
+  if(t==='keydown'&&e.key==='Enter'&&document.getElementById('cv')&&EXT&&EXT.act){e.preventDefault();EXT.act()}
+}));
+
+function explore(i){
+  WM=i;S.last=i;save();
+  const n=T[i].length;
+  // Lebar arena memuat zona NPC, zona Pos 1 (Materi), zona Pos 2 (Latihan), dan zona Pos 3 (Tantangan)
+  const GW=20,Wd=26+n*GW,TS=24,PW=16,PH=22;
+  const sky=['#5c94fc','#f4a259','#58c4b6','#6a5acd'][i];
+  const sym=['5!','P(n,r)','C(n,r)','x  +'][i];
+  const sn=()=>S.w[i].seen||{},seen=()=>Object.keys(sn()).length;
+
+  const L=[];for(let r=0;r<10;r++)L.push(Array(Wd).fill(' '));
+  const top=Array(Wd).fill(8),pit=Array(Wd).fill(0);
+  const en=[];
+  // Tiap segmen (lebar GW) punya zona blok materi datar + satu jenis terrain berbeda:
+  // 0 = jurang kecil lalu lantai datar, 1 = bukit/dataran tinggi, 2 = lantai datar panjang + platform melayang
+  for(let k=0;k<n;k++){
+    const b=GW*k,ty=(k+i)%3;
+    L[5][9+b]='Q';
+    L[5][8+b]=L[5][10+b]='B';
+    L[7][7+b]=L[7][8+b]='C';
+    L[4][8+b]=L[4][9+b]=L[4][10+b]='C';
+    let ey=176,lo,hi;
+    if(ty===0){
+      pit[12+b]=pit[13+b]=1;
+      L[6][12+b]=L[6][13+b]='C';
+      lo=(15+b)*TS;hi=(18+b)*TS;
+    }else if(ty===1){
+      top[12+b]=7;for(let c=13;c<=17;c++)top[c+b]=6;top[18+b]=7;
+      L[5][14+b]=L[5][15+b]=L[5][16+b]='C';
+      ey=128;lo=(13.5+b)*TS;hi=(16.5+b)*TS;
+    }else{
+      for(let c=14;c<=16;c++){L[5][c+b]='B';L[4][c+b]='C'}
+      lo=(13+b)*TS;hi=(18+b)*TS;
+    }
+    en.push({x:lo,y:ey,v:.8,a:((S.mk||{})[i+':'+k]?0:1),lo,hi,id:k});
+  }
+  for(let c=0;c<Wd;c++)if(!pit[c])for(let r=top[c];r<10;r++)L[r][c]=r===top[c]?'G':'D';
+
+  // Koordinat kolom 3 Pos di dalam arena:
+  // Pos 1 (Materi) di awal jalur blok materi (kolom 7)
+  // Pos 2 (Latihan) setelah blok materi terakhir (kolom 11 + n*12)
+  // Pos 3 (Tantangan Utama) di kastil ujung kanan (kolom Wd - 6)
+  const POS_COLS=[7, GW*n+4, Wd-6];
+
+  let P=POS[i];
+  if(!P||!P.cp)P=POS[i]={x:TS,y:170,cp:{x:TS,y:170}};
+  const p={x:P.x,y:P.y,vx:0,vy:0,g:0,f:1,t:0},cp=P.cp;
+
+  R(`<div class=card style='padding:8px'>
+      <b>${W[i].e} Bab ${i+1}: ${W[i].n}</b>
+      <div class=m>Pos 1: ${pos1Done(i)?'✅':'📖'} &middot; Pos 2: ${pos2Done(i)?'✅':'🎯'} &middot; Pos 3: ${pos3Done(i)?'🏆 '+S.w[i].score:'⚔️'}</div>
+    </div>
+    <canvas id=cv width=360 height=240 style='width:100%;image-rendering:pixelated;border-radius:10px;border:3px solid #3d2410;touch-action:none'></canvas>
+    <div id=dlg></div>
+    <div class=ctrl-wrap>
+      <div class=ctrl-grp>
+        <button class="btn cbtn" id=bl>◀ KIRI</button>
+        <button class="btn cbtn" id=br>KANAN ▶</button>
+      </div>
+      <div class=ctrl-grp>
+        <button class="btn cbtn act" id=ba>⚡ AKSI</button>
+        <button class="btn cbtn jmp" id=bj>LOMPAT ▲</button>
+      </div>
+    </div>
+    <nav>
+      <button class='btn sec' id=hb>🗺️ Peta</button>
+      <button class='btn sec' id=lc>📚 Learning Center</button>
+    </nav>`);
+
+  const cv=document.getElementById('cv'),x=cv.getContext('2d'),dl=document.getElementById('dlg'),my=EXT={};
+  KEY.l=KEY.r=KEY.j=0;
+
+  [['bl','l'],['br','r'],['bj','j']].forEach(([id,k])=>{
+    const e=document.getElementById(id);
+    e.onpointerdown=ev=>{ev.preventDefault();KEY[k]=1};
+    e.onpointerup=e.onpointerleave=e.onpointercancel=()=>KEY[k]=0;
+  });
+
+  let hint=0,cam=0,msg='Jelajahi Pos 1 (Materi & Latihan), Pos 2, & Pos 3!',mt=260,tc=0;
+  const spr=(m,X,Y,sc,fl,alt)=>m.forEach((row,j)=>{for(let k=0;k<8;k++){let ch=row[k];if(ch==='.')continue;if(alt&&ch==='y')ch='x';x.fillStyle=PAL[ch];x.fillRect(Math.round(X-cam+(fl?7-k:k)*sc),Math.round(Y+j*sc),sc,sc)}});
+
+  function say(t,b){
+    dl.innerHTML=`<div class=card><b>${W[i].npc}</b><p>${t}</p>${b||''}<button class='btn sec' id=cl>Tutup</button></div>`;
+    KEY.l=KEY.r=KEY.j=0;
+    on('cl',()=>dl.innerHTML='');
+  }
+
+  const nextK=()=>{for(let k=0;k<n;k++)if(!sn()[k])return k;return 0};
+  function goMater(k){POS[i]={x:p.x,y:p.y,cp:cp};materi(i,k,0)}
+
+  function talkNPC(){
+    const m=!!S.w[i].main;
+    say(!m?W[i].intro+' Dengarkan dulu Materi Utama bab ini dariku!':!matDone(i)?`Materi Utama sudah kamu baca. Lanjutkan sub-materi (${seen()}/${n}) lewat blok ? atau papan Pos 1.`:!latDone(i)?'Materi tuntas! Kerjakan Latihan di Pos 1, lalu lanjut ke Pos 2 dan Pos 3.':'Pos 1 tuntas! Lanjutkan ke Pos 2 (Tantangan Dasar) lalu Pos 3 (Tantangan Utama).',
+      `<button class="btn ${m?'sec':'okbtn'}" id=nm>🧑‍🏫 ${m?'Baca Ulang':'Dengarkan'} Materi Utama</button>`);
+    on('nm',()=>{POS[i]={x:p.x,y:p.y,cp:cp};mainMateri(i,0)});
+  }
+
+  function openPosMenu(idx){
+    cp.x=POS_COLS[idx]*TS;cp.y=170;
+    const go=t=>{POS[i]={x:cp.x,y:170,cp:cp};startPosQuest(i,t,false)};
+    if(idx===0&&!S.w[i].main){
+      say(`<b>Pos 1: Materi &amp; Latihan</b><br>Temui <b>${W[i].npc}</b> di awal world dulu (tekan AKSI di dekatnya) untuk mendengarkan <b>Materi Utama</b>.`);
+    }else if(idx===0){
+      say(`<b>Pos 1: Materi &amp; Latihan</b><br>Baca seluruh ${n} sub-materi (<b>+30 XP</b>, ${seen()}/${n} terbaca), lalu kerjakan Latihan 5 soal (<b>+40 XP</b>).${latDone(i)?' (Latihan ✅ skor terbaik '+S.w[i].p1lBest+')':''}`,
+        `<button class=btn id=op1>📖 Mulai / Lanjut Baca Materi</button>${matDone(i)?`<button class="btn okbtn" id=op1l>📝 Latihan Pos 1 (5 Soal)</button>`:''}`);
+      on('op1',()=>goMater(nextK()));
+      on('op1l',()=>go(1));
+    }else if(idx===1){
+      if(!pos1Done(i)){
+        say(`<b>Pos 2: Tantangan Dasar terkunci 🔒</b><br>Selesaikan <b>Pos 1</b> dulu: dengarkan Materi Utama dari NPC, baca semua sub-materi (${seen()}/${n}), dan kerjakan Latihannya.`);
+      }else{
+        say(`<b>Pos 2: Tantangan Dasar (5 Soal)</b><br>Uji pemahamanmu dan raih poin tambahan <b>+40 XP</b>.${pos2Done(i)?' (✅ Sudah tuntas, skor terbaik '+S.w[i].p2Best+')':''}`,
+          `<button class="btn okbtn" id=op2>🎯 Mulai Tantangan Pos 2</button>`);
+        on('op2',()=>go(2));
+      }
+    }else if(idx===2){
+      if(!pos2Done(i)){
+        say(`<b>Pos 3: Tantangan Utama terkunci 🔒</b><br>Selesaikan <b>Pos 2 (Tantangan Dasar)</b> terlebih dahulu.`);
+      }else{
+        say(`<b>Pos 3: Tantangan Utama (10 Soal)</b><br>Ujian akhir Bab ${i+1}! Nilai dari Pos 3 ini (0–100) akan <b>disimpan permanen</b> di profilmu.${pos3Done(i)?' Nilai tersimpan saat ini: <b>'+S.w[i].score+'</b>.':''}`,
+          `<button class="btn okbtn" id=op3>⚔️ Mulai Tantangan Pos 3</button>`);
+        on('op3',()=>go(3));
+      }
+    }
+  }
+
+  my.act=()=>{
+    if(dl.innerHTML){dl.innerHTML='';return}
+    if(Math.abs(p.x-4*TS)<34){talkNPC();return}
+    for(let idx=0;idx<3;idx++){
+      if(Math.abs(p.x-POS_COLS[idx]*TS)<34){openPosMenu(idx);return}
+    }
+    msg='Dekati NPC atau papan Pos lalu tekan AKSI!';mt=120;
+  };
+  document.getElementById('ba').onclick=my.act;
+
+  const sol=(r,c)=>'GDBQ'.includes((L[r]&&L[r][c])||' ');
+  const hit=(X,Y,w,h)=>{for(let r=Math.floor(Y/TS);r<=Math.floor((Y+h-1)/TS);r++)for(let c=Math.floor(X/TS);c<=Math.floor((X+w-1)/TS);c++)if(sol(r,c))return[r,c];return 0};
+  function die(){p.x=cp.x;p.y=cp.y;p.vx=p.vy=0;msg='Terjatuh! Kembali ke checkpoint pos';mt=90}
+
+  function step(){
+    if(dl.innerHTML)return;
+    p.vx=(KEY.r-KEY.l)*3.2;
+    if(p.vx)p.f=p.vx>0?1:-1;
+    if(KEY.j&&p.g){p.vy=-10.2;p.g=0}
+    p.vy=Math.min(p.vy+.55,11);
+
+    for(let s=0;s<Math.abs(p.vx);s++){
+      const nx=p.x+Math.sign(p.vx);
+      if(nx<0||nx>Wd*TS-PW||hit(nx,p.y,PW,PH))break;
+      p.x=nx;
+    }
+    const m=Math.max(1,Math.ceil(Math.abs(p.vy))),sy=p.vy/m;p.g=0;
+    for(let s=0;s<m;s++){
+      const ny=p.y+sy,h=hit(p.x,ny,PW,PH);
+      if(h){
+        if(p.vy>0)p.g=1;
+        else{
+          // Cari kotak (?) di baris yang terbentur kepala (pemain boleh tidak tepat di tengah)
+          let qc=-1;
+          for(let c=Math.floor(p.x/TS);c<=Math.floor((p.x+PW-1)/TS);c++)if(L[h[0]]&&L[h[0]][c]==='Q')qc=c;
+          if(qc>=0){
+            const k=Math.round((qc-9)/GW);
+            if(!S.w[i].main){msg='Temui NPC di awal (tekan AKSI) untuk Materi Utama dulu!';mt=120}
+            else if(k>0&&!sn()[k-1]){msg='Baca materi sebelumnya dulu sebelum membuka kotak ini!';mt=110}
+            else{cp.x=(7+GW*k)*TS;cp.y=170;goMater(k);return}
+          }
+        }
+        p.vy=0;break;
+      }
+      p.y=ny;
+    }
+    p.t++;
+    if(p.y>10*TS+30)return die();
+
+    // Koin
+    for(let r=Math.floor(p.y/TS);r<=Math.floor((p.y+PH-1)/TS);r++){
+      for(let c=Math.floor(p.x/TS);c<=Math.floor((p.x+PW-1)/TS);c++){
+        if(L[r]&&L[r][c]==='C'){
+          const key=i+':'+r+':'+c;
+          if(!(S.cn=S.cn||{})[key]){S.cn[key]=1;S.xp=(S.xp||0)+2;save();msg='+2 XP (Koin)';mt=50}
+        }
+      }
+    }
+
+    // Slime
+    en.forEach(e=>{
+      if(!e.a)return;
+      e.x+=e.v;
+      if(e.x<e.lo||e.x>e.hi)e.v*=-1;
+      if(p.x<e.x+16&&p.x+PW>e.x&&p.y<e.y+16&&p.y+PH>e.y){
+        if(p.vy>0&&p.y+PH-e.y<14){
+          e.a=0;p.vy=-7;
+          const mk=i+':'+e.id;
+          if(!(S.mk=S.mk||{})[mk]){S.mk[mk]=1;S.xp=(S.xp||0)+5;save();msg='+5 XP! Slime dikalahkan';mt=70}
+        }else die();
+      }
+    });
+
+    // Petunjuk interaksi: dialog hanya terbuka lewat tombol AKSI
+    hint=0;
+    if(Math.abs(p.x-4*TS)<34)hint=1;
+    else for(let idx=0;idx<3;idx++)if(Math.abs(p.x-POS_COLS[idx]*TS)<34){hint=1;break}
+  }
+
+  function draw(){
+    cam=Math.max(0,Math.min(p.x-150,Wd*TS-360));
+    x.fillStyle=sky;x.fillRect(0,0,360,240);
+
+    // Simbol matematika latar
+    x.font='bold 18px monospace';x.fillStyle='rgba(255,255,255,.3)';
+    for(let j=0;j<8;j++)x.fillText(sym,((j*210-cam*.5)%1680+1680)%1680-60,70+(j*29)%50);
+
+    // Bukit & awan
+    x.fillStyle='#2f9e58';
+    for(let j=0;j<10;j++){const hx=((j*160-cam*.6)%1600+1600)%1600-100;x.beginPath();x.moveTo(hx,192);x.lineTo(hx+60,130);x.lineTo(hx+120,192);x.fill()}
+    x.fillStyle='rgba(255,255,255,.9)';
+    for(let j=0;j<10;j++){const cx=((j*150-cam*.3)%1500+1500)%1500-100,cy=24+(j*37)%60;x.fillRect(cx,cy,48,12);x.fillRect(cx+10,cy-8,28,10)}
+
+    // Tiles
+    const TM={G:SP.G,D:SP.D,B:SP.B};
+    for(let r=0;r<10;r++){
+      for(let c=Math.floor(cam/TS);c<=Math.floor((cam+360)/TS);c++){
+        const ch=L[r][c];
+        if(TM[ch])spr(TM[ch],c*TS,r*TS,3);
+        else if(ch==='Q'){
+          spr(SP.Q,c*TS,r*TS,3,0,0);
+          const qx=c*TS-cam,qy=r*TS,ph=(p.t+c*13)%90;
+          if(ph<30){x.fillStyle='rgba(255,255,255,.85)';const d=ph*1.2-6;for(let yy=3;yy<21;yy+=3){const xx=d-yy;if(xx>=3&&xx<21)x.fillRect(qx+xx,qy+yy,4,3)}}
+          if((p.t+c*7)%44<10){x.fillStyle='#fff';x.fillRect(qx+16,qy+2,2,8);x.fillRect(qx+13,qy+5,8,2)}
+        }
+        else if(ch==='C'&&!(S.cn||{})[i+':'+r+':'+c])spr(SP.C,c*TS+4,r*TS+4+Math.round(Math.sin((p.t+c*7)/10)*2),2);
+      }
+    }
+
+    // Gambar 3 Papan Pos (Pos 1 Materi, Pos 2 Latihan, Pos 3 Tantangan)
+    const posLabels=['POS 1:MATERI','POS 2:DASAR','POS 3:UTAMA'];
+    const posStatuses=[pos1Done(i),pos2Done(i),pos3Done(i)];
+    POS_COLS.forEach((col,idx)=>{
+      const X=col*TS-cam;
+      const doneFlag=posStatuses[idx];
+      // Tiang & papan
+      x.fillStyle='#5b3a1c';x.fillRect(X+10,142,4,50);
+      x.fillStyle=doneFlag?'#12a150':(idx===2?'#d92d4a':'#e67e22');
+      x.fillRect(X-18,122,60,22);
+      x.strokeStyle='#3d2410';x.lineWidth=2;x.strokeRect(X-18,122,60,22);
+      x.fillStyle='#fff';x.font='bold 7px monospace';x.textAlign='center';
+      x.fillText(posLabels[idx],X+12,135);
+      x.textAlign='left';
+    });
+
+    // Kastil Pos 3 di ujung kanan
+    const gx=(Wd-6)*TS,lk=!pos2Done(i);
+    x.fillStyle='#9aa0a6';x.fillRect(gx-cam-16,120,64,72);
+    for(let j=0;j<4;j++)x.fillRect(gx-cam-16+j*18,110,10,12);
+    x.fillStyle=lk?'#444':'#111';x.fillRect(gx-cam+6,152,20,40);
+
+    // NPC & Monster & Player
+    spr(SP.N,4*TS,168,3);
+    en.forEach(e=>{if(e.a)spr(SP.E,e.x-4,e.y-8,3)});
+    spr(p.g&&!(p.vx&&Math.floor(p.t/6)%2)?SP.P:SP.P2,p.x-4,p.y-2,3,p.f<0);
+
+    if(hint&&!dl.innerHTML){
+      const bxp=Math.round(p.x-cam+PW/2),byp=Math.round(p.y)-16;
+      x.fillStyle='#fff';x.fillRect(bxp-34,byp-12,68,14);
+      x.fillStyle='#3d2410';x.fillRect(bxp-34,byp-12,68,2);x.fillRect(bxp-34,byp,68,2);
+      x.font='bold 8px monospace';x.textAlign='center';x.fillText('TEKAN AKSI',bxp,byp-2);x.textAlign='left';
+    }
+    // HUD atas
+    x.fillStyle='rgba(0,0,0,.65)';x.fillRect(4,4,352,20);
+    x.fillStyle='#ffd23f';x.font='bold 10px monospace';
+    x.fillText(`BAB ${i+1} | POS1:${seen()}/${n}${latDone(i)?'+L':''} | POS2:${pos2Done(i)?'OK':'-'} | POS3:${pos3Done(i)?S.w[i].score:'-'} | XP:${S.xp||0}`,10,17);
+
+    if(mt>0){
+      x.fillStyle='rgba(0,0,0,.72)';x.fillRect(14,212,332,22);
+      x.fillStyle='#fff';x.textAlign='center';x.fillText(msg,180,226);x.textAlign='left';
+    }
+  }
+
+  let last=0,acc=0;
+  function loop(tm){
+    if(EXT!==my||!document.getElementById('cv'))return;
+    acc+=Math.min(50,tm-last);last=tm;
+    while(acc>=16.67){step();if(mt>0)mt--;acc-=16.67}
+    draw();
+    requestAnimationFrame(loop);
+  }
+  on('hb',hub);
+  on('lc',()=>{WM=-1;LC()});
+  requestAnimationFrame(loop);
+  if(!P.intro&&!S.w[i].main){P.intro=1;talkNPC()}
+}
+
+// SCENE MENU UTAMA
+function scene(title,items,extra,sub){
+  WM=-1;
+  R(`<div class=sc><canvas id=mc width=180 height=230></canvas><div class=ov><div class=tt>${title}</div>${sub||''}${extra||''}${items.map((a,j)=>`<button class='wd${a[2]?' dis':''}' data-j=${j}>${a[0]}</button>`).join('')}</div></div>`);
+  document.querySelectorAll('.wd').forEach(b=>b.onclick=()=>{if(!b.classList.contains('dis'))items[+b.dataset.j][1]()});
+  const g2=document.getElementById('mc').getContext('2d'),my=EXT={};let t=0;
+  const rc=(c,X,Y,w,h)=>{g2.fillStyle=c;g2.fillRect(Math.round(X),Math.round(Y),w,h)};
+  const pine=(cx,b,h,c)=>{for(let j=0;j<h;j++){const w=1+Math.floor(j/2.2);rc(c,cx-w,b-h+j,w*2+1,1)}rc('#7a5c3a',cx,b,2,3)};
+  function d(){
+    if(EXT!==my||!document.getElementById('mc'))return;t++;
+    for(let j=0;j<23;j++)rc(`hsl(205,${75-j*1.3}%,${60+j}%)`,0,j*10,180,10);
+    [[10,30,40],[100,18,30],[140,52,24],[60,70,26]].forEach(([cx,cy,w])=>{
+      const X=((cx+t*.1)%230)-45;
+      rc('rgba(255,255,255,.88)',X,cy,w,5);rc('rgba(255,255,255,.88)',X+6,cy-3,w-14,3);rc('rgba(255,255,255,.88)',X+w*.4,cy-5,w*.3,2);
+    });
+    pine(25,186,32,'#8fd0a0');pine(55,188,22,'#a6dcb6');pine(92,186,34,'#8fd0a0');
+    rc('#58b947',0,190,180,5);for(let k=0;k<180;k+=2)if((k*5)%7<3)rc('#8fe068',k,189,2,1);rc('#8fe068',0,190,180,1);
+    rc('#a0693f',0,195,180,12);rc('#5f4059',0,207,180,23);
+    for(let k=0;k<70;k++){rc(k%2?'#7b4b2a':'#c18f5e',(k*37)%178,196+(k*13)%10,2,1+k%2);rc(k%2?'#47304a':'#7d5877',(k*29)%176,208+(k*17)%20,3,2)}
+    requestAnimationFrame(d);
+  }
+  d();
+}
+
+const opts=()=>scene('OPTIONS',[
+  ['TUJUAN',goals],
+  ['PROFIL &amp; SKOR',profil],
+  ['CARA MAIN',how],
+  ['RESET DATA',()=>scene('RESET?',[['YA, HAPUS',()=>{S=init();save();menu()}],['BATAL',opts]],'<div class=st>Semua progres dan skor akan dihapus.</div>')],
+  ['BACK',menu]
+]);
+
+const how=()=>scene('CARA MAIN',[['BACK',opts]],`<div class=st style='text-align:left'>
+  Kontrol: Tombol layar (Kiri, Kanan, Aksi, Lompat) atau Panah + Spasi.<br><br>
+  NPC di awal world menyampaikan Materi Utama (tekan AKSI di dekatnya).<br><br>
+  Setiap Bab memiliki 3 Pos:<br>
+  • Pos 1 (Materi &amp; Latihan): baca materi (+30 XP), lalu Latihan (+40 XP).<br>
+  • Pos 2 (Tantangan Dasar): +40 XP tambahan.<br>
+  • Pos 3 (Tantangan Utama): Nilai (0–100) disimpan sebagai Skor Utama Bab.<br><br>
+  Setelah Bab 1–4 tuntas, Refleksi Akhir akan terbuka!
+</div>`);
+
+const cred=()=>scene('CREDITS',[['BACK',menu]],`<div class=st>MATHTOPIA<br>Media Pembelajaran Interaktif<br>Kombinatorika SMA Kelas XII</div>`);
+
+function menu(){
+  const x=S.xp||0;
+  scene('MATHTOPIA',[
+    ['PLAY',()=>S.goals?hub():goals()],
+    ['CONTINUE',()=>{if(S.goals)S.last!=null?explore(S.last):hub()},!S.goals],
+    ['LEARNING CENTER',()=>LC()],
+    ['OPTIONS',opts],
+    ['CREDITS',cred]
+  ],'',S.goals?`<div class=st>Skor: ${totalSavedScore()}/400 &middot; ${x} XP</div>`:`<div class=st>Petualangan Kombinatorika</div>`);
+}
+
+// BACKGROUND PIXEL ART FULLSCREEN
+const bgc=document.createElement('canvas');bgc.id='bgc';document.body.prepend(bgc);
+const bg=bgc.getContext('2d');let BW,BH,bt=0;
+function bgs(){BW=Math.ceil(innerWidth/3);BH=Math.ceil(innerHeight/3);bgc.width=BW;bgc.height=BH}
+addEventListener('resize',bgs);bgs();
+const br=(c,X,Y,w,h)=>{bg.fillStyle=c;bg.fillRect(Math.round(X),Math.round(Y),w,h)};
+function bgp(cx,b,h,c){for(let j=0;j<h;j++){const w=1+Math.floor(j/2.2);br(c,cx-w,b-h+j,w*2+1,1)}br('#7a5c3a',cx,b,2,3)}
+function bgd(){
+  if(document.hidden){setTimeout(()=>requestAnimationFrame(bgd),250);return}
+  bt++;const gy=BH-32;
+  for(let j=0;j<BH;j+=6)br(`hsl(205,${75-j*40/BH}%,${58+j*26/BH}%)`,0,j,BW,6);
+  [[10,.12,40],[110,.06,30],[60,.3,26],[150,.22,34]].forEach(([cx,fy,w])=>{
+    const X=((cx+bt*.08)%(BW+90))-45,Y=BH*fy;
+    br('rgba(255,255,255,.85)',X,Y,w,5);br('rgba(255,255,255,.85)',X+6,Y-3,w-14,3);br('rgba(255,255,255,.85)',X+w*.4,Y-5,w*.3,2);
+  });
+  for(let k=0;k<BW;k++){const h=10+6*Math.sin(k/14)+3*Math.sin(k/5);br('#9bd6a8',k,gy-h,1,h)}
+  [[.1,34],[.3,24],[.55,36],[.78,26],[.93,32]].forEach(([f,h],j)=>bgp(Math.round(BW*f),gy-2,h,j%2?'#a6dcb6':'#7cc590'));
+  br('#58b947',0,gy,BW,4);for(let k=0;k<BW;k+=2)if((k*5)%7<3)br('#8fe068',k,gy-1,2,1);br('#8fe068',0,gy,BW,1);
+  br('#a0693f',0,gy+4,BW,12);br('#5f4059',0,gy+16,BW,BH);
+  for(let k=0;k<90;k++){br(k%2?'#7b4b2a':'#c18f5e',(k*37)%BW,gy+5+(k*13)%10,2,1+k%2);br(k%2?'#47304a':'#7d5877',(k*29)%BW,gy+17+(k*17)%14,3,2)}
+  setTimeout(()=>requestAnimationFrame(bgd),33);
+}
+bgd();
+menu();
+</script>
+</body>
+</html>
